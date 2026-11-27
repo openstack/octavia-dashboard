@@ -1185,6 +1185,7 @@
 
       beforeEach(function() {
         includeChildResources = true;
+        listenerResources.pool.tls_versions = "v1\nv2";
         model.initialize('pool', '1234', 'loadbalancerId');
         scope.$apply();
       });
@@ -1231,6 +1232,7 @@
         expect(model.spec.pool.lb_algorithm).toBe('ROUND_ROBIN');
         expect(model.spec.pool.session_persistence.type).toBe('APP_COOKIE');
         expect(model.spec.pool.session_persistence.cookie_name).toBe('cookie_name');
+        expect(model.spec.pool.tls_versions).toBe("v1\nv2");
       });
 
       it('should initialize all monitor properties', function() {
@@ -1366,6 +1368,7 @@
       beforeEach(function() {
         includeChildResources = true;
         listenerResources.listener.protocol = 'TERMINATED_HTTPS';
+        listenerResources.listener.tls_versions = 'v1\nv2';
         model.initialize('listener', '1234');
         scope.$apply();
       });
@@ -1374,6 +1377,7 @@
         expect(model.certificates.length).toBe(3);
         expect(model.spec.certificates.length).toBe(1);
         expect(model.spec.certificates[0].id).toBe('container2');
+        expect(model.spec.listener.tls_versions).toBe('v1\nv2');
       });
     });
 
@@ -1406,10 +1410,10 @@
       it('has the right number of properties', function() {
         expect(Object.keys(model.spec).length).toBe(11);
         expect(Object.keys(model.spec.loadbalancer).length).toBe(8);
-        expect(Object.keys(model.spec.listener).length).toBe(16);
+        expect(Object.keys(model.spec.listener).length).toBe(17);
         expect(Object.keys(model.spec.l7policy).length).toBe(8);
         expect(Object.keys(model.spec.l7rule).length).toBe(7);
-        expect(Object.keys(model.spec.pool).length).toBe(9);
+        expect(Object.keys(model.spec.pool).length).toBe(10);
         expect(Object.keys(model.spec.monitor).length).toBe(11);
         expect(model.spec.members).toEqual([]);
       });
@@ -2410,6 +2414,56 @@
         expect(finalSpec.pool.lb_algorithm).toBe('ROUND_ROBIN');
         expect(finalSpec.pool.session_persistence.type).toBe('APP_COOKIE');
         expect(finalSpec.pool.session_persistence.cookie_name).toBe('cookie_name');
+        expect(finalSpec.pool.tls_versions).toBeUndefined();
+
+        expect(finalSpec.members.length).toBe(2);
+        expect(finalSpec.members[0].id).toBe('1234');
+        expect(finalSpec.members[0].address).toBe('1.2.3.4');
+        expect(finalSpec.members[0].subnet_id).toBe('subnet-1');
+        expect(finalSpec.members[0].protocol_port).toBe(80);
+        expect(finalSpec.members[0].weight).toBe(1);
+        expect(finalSpec.members[1].id).toBe('5678');
+        expect(finalSpec.members[1].address).toBe('5.6.7.8');
+        expect(finalSpec.members[1].subnet_id).toBe('subnet-1');
+        expect(finalSpec.members[1].protocol_port).toBe(80);
+        expect(finalSpec.members[1].weight).toBe(1);
+
+        expect(finalSpec.monitor.type).toBe('HTTP');
+        expect(finalSpec.monitor.delay).toBe(1);
+        expect(finalSpec.monitor.max_retries).toBe(1);
+        expect(finalSpec.monitor.max_retries_down).toBe(1);
+        expect(finalSpec.monitor.timeout).toBe(1);
+      });
+    });
+
+    describe('Model submit function (edit listener TERMINATED_HTTPS)', function() {
+
+      beforeEach(function() {
+        includeChildResources = true;
+        listenerResources.listener.protocol = 'TERMINATED_HTTPS';
+        listenerResources.listener.tls_versions = ['v1', 'v2'];
+        model.initialize('listener', '1234');
+        scope.$apply();
+      });
+
+      it('should set final spec properties', function() {
+        var finalSpec = model.submit();
+
+        expect(finalSpec.loadbalancer).toBeUndefined();
+
+        expect(finalSpec.listener.name).toBe('Listener 1');
+        expect(finalSpec.listener.description).toBe('listener description');
+        expect(finalSpec.listener.protocol).toBe('TERMINATED_HTTPS');
+        expect(finalSpec.listener.protocol_port).toBe(80);
+        expect(finalSpec.listener.tls_versions).toContain('v1');
+        expect(finalSpec.listener.tls_versions).toContain('v2');
+
+        expect(finalSpec.pool.name).toBe('Pool 1');
+        expect(finalSpec.pool.description).toBe('pool description');
+        expect(finalSpec.pool.protocol).toBe('HTTP');
+        expect(finalSpec.pool.lb_algorithm).toBe('ROUND_ROBIN');
+        expect(finalSpec.pool.session_persistence.type).toBe('APP_COOKIE');
+        expect(finalSpec.pool.session_persistence.cookie_name).toBe('cookie_name');
 
         expect(finalSpec.members.length).toBe(2);
         expect(finalSpec.members[0].id).toBe('1234');
@@ -2518,6 +2572,7 @@
       beforeEach(function() {
         includeChildResources = true;
         listenerResources.pool.tls_enabled = true;
+        listenerResources.pool.tls_versions = ['v1', 'v2'];
         listenerResources.pool.tls_ciphers = "A:B:C";
         model.initialize('pool', 'poolId', 'loadbalancerId');
         scope.$apply();
@@ -2537,7 +2592,55 @@
         expect(finalSpec.pool.session_persistence.type).toBe('APP_COOKIE');
         expect(finalSpec.pool.session_persistence.cookie_name).toBe('cookie_name');
         expect(finalSpec.pool.tls_enabled).toBe(true);
+        expect(finalSpec.pool.tls_versions).toContain('v1');
+        expect(finalSpec.pool.tls_versions).toContain('v2');
         expect(finalSpec.pool.tls_ciphers).toBe("A:B:C");
+
+        expect(finalSpec.members.length).toBe(2);
+        expect(finalSpec.members[0].id).toBe('1234');
+        expect(finalSpec.members[0].address).toBe('1.2.3.4');
+        expect(finalSpec.members[0].subnet_id).toBe('subnet-1');
+        expect(finalSpec.members[0].protocol_port).toBe(80);
+        expect(finalSpec.members[0].weight).toBe(1);
+        expect(finalSpec.members[1].id).toBe('5678');
+        expect(finalSpec.members[1].address).toBe('5.6.7.8');
+        expect(finalSpec.members[1].subnet_id).toBe('subnet-1');
+        expect(finalSpec.members[1].protocol_port).toBe(80);
+        expect(finalSpec.members[1].weight).toBe(1);
+
+        expect(finalSpec.monitor.type).toBe('HTTP');
+        expect(finalSpec.monitor.delay).toBe(1);
+        expect(finalSpec.monitor.max_retries).toBe(1);
+        expect(finalSpec.monitor.max_retries_down).toBe(1);
+        expect(finalSpec.monitor.timeout).toBe(1);
+      });
+    });
+
+    describe('Model submit function (edit pool tls_enabled without tls_versions)', function() {
+
+      beforeEach(function() {
+        includeChildResources = true;
+        listenerResources.pool.tls_enabled = true;
+        listenerResources.pool.tls_versions = '';
+        model.initialize('pool', 'poolId', 'loadbalancerId');
+        scope.$apply();
+      });
+
+      it('should set final spec properties', function() {
+
+        var finalSpec = model.submit();
+
+        expect(finalSpec.loadbalancer).toBeUndefined();
+        expect(finalSpec.listener).toBeUndefined();
+
+        expect(finalSpec.pool.name).toBe('Pool 1');
+        expect(finalSpec.pool.description).toBe('pool description');
+        expect(finalSpec.pool.protocol).toBe('HTTP');
+        expect(finalSpec.pool.lb_algorithm).toBe('ROUND_ROBIN');
+        expect(finalSpec.pool.session_persistence.type).toBe('APP_COOKIE');
+        expect(finalSpec.pool.session_persistence.cookie_name).toBe('cookie_name');
+        expect(finalSpec.pool.tls_enabled).toBe(true);
+        expect(finalSpec.pool.tls_versions).toBe('');
 
         expect(finalSpec.members.length).toBe(2);
         expect(finalSpec.members[0].id).toBe('1234');

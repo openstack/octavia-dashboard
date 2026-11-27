@@ -186,6 +186,7 @@
       timeout_member_data: gettext('Member Data Timeout'),
       timeout_tcp_inspect: gettext('TCP Inspect Timeout'),
       load_balancers: gettext('Load Balancers'),
+      tls_versions: gettext('TLS Versions'),
       tls_ciphers: gettext('TLS Cipher String')
     };
   }

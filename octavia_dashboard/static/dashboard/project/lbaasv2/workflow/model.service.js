@@ -206,6 +206,7 @@
           timeout_member_data: 50000,
           timeout_tcp_inspect: 0,
           allowed_cidrs: null,
+          tls_versions: null,
           tls_ciphers: null
         },
         l7policy: {
@@ -239,6 +240,7 @@
           },
           admin_state_up: true,
           tls_enabled: false,
+          tls_versions: null,
           tls_ciphers: null
         },
         monitor: {
@@ -574,6 +576,7 @@
           // Remove certificate containers if not using TERMINATED_HTTPS
           delete finalSpec.certificates;
           delete finalSpec.listener.tls_ciphers;
+          delete finalSpec.listener.tls_versions;
         } else {
           var containers = [];
           angular.forEach(finalSpec.certificates, function(cert) {
@@ -596,6 +599,7 @@
         finalSpec.pool.protocol = protocol === 'TERMINATED_HTTPS' ? 'HTTP' : protocol;
         if (!finalSpec.pool.tls_enabled) {
           delete finalSpec.pool.tls_ciphers;
+          delete finalSpec.pool.tls_versions;
         }
         if (angular.isObject(finalSpec.pool.session_persistence)) {
           if (!finalSpec.pool.session_persistence.type) {
@@ -864,6 +868,7 @@
       spec.timeout_tcp_inspect = listener.timeout_tcp_inspect;
       spec.allowed_cidrs = listener.allowed_cidrs;
       spec.tls_ciphers = listener.tls_ciphers;
+      spec.tls_versions = listener.tls_versions;
     }
 
     function setL7PolicySpec(l7policy) {
@@ -900,6 +905,7 @@
       spec.session_persistence = pool.session_persistence;
       spec.tls_enabled = pool.tls_enabled;
       spec.tls_ciphers = pool.tls_ciphers;
+      spec.tls_versions = pool.tls_versions;
     }
 
     function setMembersSpec(membersList) {

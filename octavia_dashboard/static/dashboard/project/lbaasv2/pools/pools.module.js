@@ -180,6 +180,7 @@
         label: gettext('TLS Enabled'),
         filters: ['yesno']
       },
+      tls_versions: gettext('TLS Versions'),
       tls_ciphers: gettext('TLS Cipher String')
     };
   }

@@ -232,6 +232,7 @@ def create_listener(request, **kwargs):
         allowed_cidrs=data['listener'].get('allowed_cidrs'),
         # Replace empty string by None (uses default tls cipher string)
         tls_ciphers=data['listener'].get('tls_ciphers') or None,
+        tls_versions=data['listener'].get('tls_versions') or None,
     )
 
     if data.get('pool'):
@@ -302,6 +303,7 @@ def create_pool(request, **kwargs):
         tls_enabled=data['pool'].get('tls_enabled'),
         # Replace empty string by None (uses default tls cipher string)
         tls_ciphers=data['pool'].get('tls_ciphers') or None,
+        tls_versions=data['pool'].get('tls_versions') or None,
     )
 
     if data.get('members'):
@@ -510,6 +512,7 @@ def update_listener(request, **kwargs):
         allowed_cidrs=data['listener'].get('allowed_cidrs'),
         # Replace empty string by None (uses default tls cipher string)
         tls_ciphers=data['listener'].get('tls_ciphers') or None,
+        tls_versions=data['listener'].get('tls_versions') or None,
     )
 
     if data.get('pool'):
@@ -582,6 +585,7 @@ def update_pool(request, **kwargs):
         tls_enabled=data['pool'].get('tls_enabled'),
         # Replace empty string by None (uses default tls cipher string)
         tls_ciphers=data['pool'].get('tls_ciphers') or None,
+        tls_versions=data['pool'].get('tls_versions') or None,
     )
 
     # Assemble the lists of member id's to add and remove, if any exist

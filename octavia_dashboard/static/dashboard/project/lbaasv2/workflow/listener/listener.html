@@ -190,6 +190,16 @@
     <div class="row" ng-if="model.spec.listener.protocol === 'TERMINATED_HTTPS'">
 
       <div class="col-xs-12 col-sm-8 col-md-6">
+        <div class="form-group">
+          <label translate class="control-label" for="tls_versions">TLS Versions</label>
+          <textarea name="tls_versions" id="tls_versions" class="form-control" ng-trim="false" ng-list="&#10;"
+                rows="2" placeholder="TLSv1.2&#10;TLSv1.3"
+                ng-model="model.spec.listener.tls_versions">
+          </textarea>
+        </div>
+      </div>
+
+      <div class="col-xs-12 col-sm-8 col-md-6">
         <div class="form-group"
             ng-class="{ 'has-error': listenerDetailsForm.tls_ciphers.$invalid && listenerDetailsForm.tls_ciphers.$dirty }">
           <label translate class="control-label" for="tls_ciphers">TLS Cipher String</label>

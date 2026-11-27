@@ -1,0 +1,9 @@
+---
+features:
+  - |
+    Added a ``TLS Versions`` field to the listener and pool creation and edit
+    workflows. It lets users restrict the TLS protocol versions negotiated with
+    clients (listeners) or used for backend re-encryption to members (pools),
+    for example ``TLSv1.2`` and ``TLSv1.3``. The field accepts a newline
+    separated list of versions; leaving it empty keeps the default configured
+    in Octavia.
